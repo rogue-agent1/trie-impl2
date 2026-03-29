@@ -1,11 +1,9 @@
-# trie-impl2
+# Trie (Prefix Tree)
 
-Trie with autocomplete and prefix counting.
-
-Zero dependencies. Python 3.8+.
+Trie (Prefix Tree) — zero-dependency Python implementation.
 
 ## Usage
 
 ```bash
-python3 trie_impl2.py --help
+python3 trie_impl2.py
 ```

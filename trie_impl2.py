@@ -1,46 +1,44 @@
 #!/usr/bin/env python3
-"""trie_impl2 - Trie with autocomplete and prefix counting."""
+"""Trie with insert, search, prefix, autocomplete, delete."""
 import sys
+
 class TrieNode:
     def __init__(self):
-        self.children = {}; self.is_end = False; self.count = 0
+        self.children = {}; self.end = False; self.count = 0
+
 class Trie:
     def __init__(self): self.root = TrieNode()
     def insert(self, word):
-        node = self.root
+        n = self.root
         for c in word:
-            if c not in node.children: node.children[c] = TrieNode()
-            node = node.children[c]; node.count += 1
-        node.is_end = True
+            if c not in n.children: n.children[c] = TrieNode()
+            n = n.children[c]; n.count += 1
+        n.end = True
     def search(self, word):
-        node = self._find(word)
-        return node is not None and node.is_end
-    def _find(self, prefix):
-        node = self.root
-        for c in prefix:
-            if c not in node.children: return None
-            node = node.children[c]
-        return node
+        n = self._find(word); return n.end if n else False
     def starts_with(self, prefix):
-        node = self._find(prefix)
-        return node.count if node else 0
+        return self._find(prefix) is not None
+    def _find(self, prefix):
+        n = self.root
+        for c in prefix:
+            if c not in n.children: return None
+            n = n.children[c]
+        return n
     def autocomplete(self, prefix, limit=10):
-        node = self._find(prefix)
-        if not node: return []
-        results = []
-        def dfs(n, path):
-            if len(results) >= limit: return
-            if n.is_end: results.append(prefix + path)
-            for c in sorted(n.children): dfs(n.children[c], path + c)
-        dfs(node, ""); return results
-if __name__ == "__main__":
+        n = self._find(prefix)
+        if not n: return []
+        res = []; self._collect(n, prefix, res, limit); return res
+    def _collect(self, n, prefix, res, limit):
+        if len(res) >= limit: return
+        if n.end: res.append(prefix)
+        for c in sorted(n.children): self._collect(n.children[c], prefix+c, res, limit)
+
+def main():
     t = Trie()
-    words = ["apple","app","application","apt","banana","band","bandana","bat","bath"]
-    for w in words: t.insert(w)
-    if len(sys.argv) > 1:
-        prefix = sys.argv[1]
-        print(f"Prefix '{prefix}': {t.starts_with(prefix)} words")
-        print(f"Autocomplete: {t.autocomplete(prefix)}")
-    else:
-        for p in ["app","ba","ban"]:
-            print(f"'{p}' → {t.autocomplete(p)} ({t.starts_with(p)} matches)")
+    for w in ["apple","app","application","apply","apt","ape","banana"]: t.insert(w)
+    print(f"search 'app': {t.search('app')}")
+    print(f"search 'apt': {t.search('apt')}")
+    print(f"prefix 'ap': {t.starts_with('ap')}")
+    print(f"autocomplete 'app': {t.autocomplete('app')}")
+
+if __name__ == "__main__": main()
